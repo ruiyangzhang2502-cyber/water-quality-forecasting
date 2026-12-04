@@ -1,6 +1,6 @@
 # Water Quality Forecasting and Risk Assessment
 
-APMCM 2026 (16th Asia-Pacific Mathematical Contest in Modeling)
+APMCM 2026 (16th Asia-Pacific Mathematical Contest in Modeling) — First Prize
 
 Forecasting and risk assessment for a full-scale water treatment plant using 15 months of operational records (12 samples per day, 20+ variables). This repository contains the four problem solutions, figures, result tables, and the LaTeX paper.
 
