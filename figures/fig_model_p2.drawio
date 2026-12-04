@@ -1,0 +1,80 @@
+<mxfile host="app.diagrams.net" modified="2026-06-13T00:00:00.000Z" agent="Claude" version="24.0.0">
+  <diagram name="Koyck模型结构" id="model_p2">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="600">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="问题二：Koyck 分布式滞后模型结构" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="500" height="30" as="geometry" />
+        </mxCell>
+        <!-- 输入变量 -->
+        <mxCell id="x1" value="R/W NTU&lt;br&gt;原水浊度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="x2" value="R/W PH&lt;br&gt;原水pH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="x3" value="ALUM&lt;br&gt;矾投加量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="x4" value="R/W FLOW&lt;br&gt;原水流量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="100" height="50" as="geometry" />
+        </mxCell>
+        <!-- 时滞衰减 -->
+        <mxCell id="lag_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1" vertex="1" parent="1">
+          <mxGeometry x="190" y="70" width="300" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="lag_label" value="几何衰减滞后" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="250" y="72" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="lag1" value="β₁,₀·λ₁^j&lt;br&gt;λ₁=0.99&lt;br&gt;τ_mean=198h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="210" y="105" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lag2" value="β₂,₀·λ₂^j&lt;br&gt;λ₂=0.97&lt;br&gt;τ_mean=64.6h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="210" y="185" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lag3" value="β₃,₀·λ₃^j&lt;br&gt;λ₃=0.99&lt;br&gt;τ_mean=198h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="210" y="265" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lag4" value="β₄,₀·λ₄^j&lt;br&gt;λ₄=0.55&lt;br&gt;τ_mean=2.45h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="210" y="320" width="120" height="60" as="geometry" />
+        </mxCell>
+        <!-- 求和 -->
+        <mxCell id="sum" value="Σ 加权求和&lt;br&gt;+ 截距 α" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="540" y="180" width="120" height="60" as="geometry" />
+        </mxCell>
+        <!-- Koyck自回归形式 -->
+        <mxCell id="koyck_eq" value="Koyck自回归形式：&lt;br&gt;z_t = α(1-λ̄)+λ̄z_{t-1} + Σβ_{k,0}x_{k,t} - Σβ_{k,0}λ_k x_{k,t-1} + u_t" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="540" y="270" width="400" height="60" as="geometry" />
+        </mxCell>
+        <!-- 输出 -->
+        <mxCell id="out" value="FILT. NTU&lt;br&gt;滤后水浊度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="710" y="180" width="100" height="60" as="geometry" />
+        </mxCell>
+        <!-- 连接 -->
+        <mxCell id="c1" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="140" y="105" as="sourcePoint" /><mxPoint x="210" y="135" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c2" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="140" y="185" as="sourcePoint" /><mxPoint x="210" y="215" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c3" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="140" y="265" as="sourcePoint" /><mxPoint x="210" y="295" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c4" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="140" y="345" as="sourcePoint" /><mxPoint x="210" y="350" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c5" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="490" y="210" as="sourcePoint" /><mxPoint x="540" y="210" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c6" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="660" y="210" as="sourcePoint" /><mxPoint x="710" y="210" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <!-- 标注 -->
+        <mxCell id="note" value="z_t = α + Σ_k Σ_j β_{k,0}·λ_k^j · x_{k,t-j} + ε_t&lt;br&gt;n_vars=4, max_lag=12 (24h), NLS估计" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="100" y="420" width="500" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

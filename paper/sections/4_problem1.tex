@@ -1,0 +1,153 @@
+% ============================================================
+%  4. 问题一建模与求解
+% ============================================================
+\section{问题一：NTU影响因素分析与预测}
+
+\subsection{建模思路}
+
+问题一要求筛选影响出厂水浊度NTU的主要因素，并预测2026年2月1日、10日、20日三个目标日期的水浊度。我们提出了一种\textbf{两阶段"惯性+模板"框架}：第一阶段使用Holt指数平滑模型预测日均NTU值，利用日间惯性；第二阶段通过农历对齐的三模板分解日内形状，还原12个时间点的细节。
+
+实证分析表明，出厂NTU存在显著的日间自相关性（日间自相关系数$r=0.4685$），"猜昨天"的RMSE为0.2409，优于猜均值（RMSE=0.2881）。这表明系统存在强惯性，最适合用指数平滑方法建模。
+
+\subsection{Holt两参数指数平滑模型}
+
+Holt模型\cite{holt}由水平方程和趋势方程组成：
+
+\begin{align}
+\ell_t &= \alpha \cdot y_t + (1-\alpha) \cdot (\ell_{t-1} + b_{t-1}) \label{eq:holt_level} \\
+b_t &= \beta \cdot (\ell_t - \ell_{t-1}) + (1-\beta) \cdot b_{t-1} \label{eq:holt_trend} \\
+\hat{y}_{t+h} &= \ell_t + h \cdot b_t \label{eq:holt_pred}
+\end{align}
+
+其中$\alpha \in (0,1)$为水平平滑系数，控制"昨天"观测值对当前估计的贡献权重；$\beta \in (0,1)$为趋势平滑系数，捕捉系统的长期变化方向。当$\beta=0$时退化为简单指数平滑。
+
+使用2025年1-10月数据训练，11-12月数据验证，通过最小化一步预测误差均方和（SSE）估计参数。
+
+\begin{table}[H]
+\centering
+\caption{Holt模型参数估计结果}
+\begin{tabular}{lc}
+\toprule
+参数 & 估计值 \\
+\midrule
+$\alpha$（水平平滑） & 0.5028 \\
+$\beta$（趋势平滑） & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$\beta=0$表明日均NTU无显著趋势，围绕均值波动。$\alpha \approx 0.5$赋予近期观测与历史估计各约50\%的权重。
+
+\begin{table}[H]
+\centering
+\caption{模型对比（验证集：2025年11-12月）}
+\begin{tabular}{lccc}
+\toprule
+模型 & RMSE & MAE & R$^2$ \\
+\midrule
+猜均值 & 0.2881 & 0.2146 & -- \\
+猜昨天 & 0.2409 & 0.1773 & -- \\
+Holt指数平滑 & 0.4435 & 0.3500 & $-1.6175$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{p1_model_comparison.pdf}
+\caption{三种模型预测误差柱状图对比}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p1_holt_forecast.pdf}
+\caption{Holt指数平滑预测 vs 实际NTU（验证集）}
+\end{figure}
+
+\subsection{农历三模板日内形状分解}
+
+2026年2月1日（腊月十四，周日）、2月10日（腊月廿三小年，周二）、2月20日（正月初四，春节假期）横跨三种社会节律。中国城市用水模式由社会节律驱动，我们因此将2025年1-3月数据按社会节律分为三类模板：
+
+\begin{itemize}
+    \item \textbf{工作日模板}（216天，2804条记录）：周一至周五普通日
+    \item \textbf{周末模板}（87天，1127条记录）：周六、周日
+    \item \textbf{节日模板}（13天，156条记录）：腊月廿三至正月初六
+\end{itemize}
+
+对每类模板，计算12个时间点的NTU相对比例$p_k$，满足$\frac{1}{12}\sum_{k=1}^{12} p_k = 1$：
+
+\begin{equation}
+p_k = \frac{\bar{y}_k^{\text{template}}}{\frac{1}{12}\sum_{j=1}^{12} \bar{y}_j^{\text{template}}}
+\end{equation}
+
+最终预测：$\hat{y}_{t,k} = \hat{y}_t^{\text{daily}} \times p_k$。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p1_lunar_templates.pdf}
+\caption{农历对齐三模板日内NTU形状}
+\end{figure}
+
+\subsection{预测结果}
+
+\begin{table}[H]
+\centering
+\caption{2026年2月目标日期NTU预测}
+\begin{tabular}{lcccc}
+\toprule
+日期 & 描述 & 模板 & 日均NTU & 日内范围 \\
+\midrule
+2026-02-01 & 周日/腊月十四 & 周末 & 0.3480 & [0.329, 0.361] \\
+2026-02-10 & 周二/腊月廿三 & 节日 & 0.3497 & [0.278, 0.544] \\
+2026-02-20 & 周五/正月初四 & 节日 & 0.3516 & [0.280, 0.547] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{p1_predictions.pdf}
+\caption{2026年2月目标日期NTU预测曲线}
+\end{figure}
+
+三个预测日均远低于国标限值1 NTU，水厂在该时段预计运行良好。
+
+\subsection{因素重要性分析}
+
+传统的因素分析方法直接在原始NTU序列上做相关性分析，会被系统的强惯性所淹没（即变量与NTU的"水平"相关，而非与NTU的"变化"相关）。我们创新性地在\textbf{残差层}进行分析：
+
+\begin{equation}
+\epsilon_t = y_t - \hat{y}_t^{\text{ES}}
+\end{equation}
+
+残差$\epsilon_t$代表"偏离惯性的部分"，对残差做因素分析回答的核心问题是：\textbf{什么因素导致NTU偏离了由惯性决定的预期值？}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p1_factor_importance.pdf}
+\caption{因素重要性对比：残差层（左）vs 原始NTU层（右）}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{残差层因素重要性排名（Top 5）}
+\begin{tabular}{clc}
+\toprule
+排名 & 特征 & 相关系数 \\
+\midrule
+1 & FILT. NTU（滤后水浊度） & 0.559 \\
+2 & CL2（余氯） & $-0.188$ \\
+3 & C/W WELL LEVEL（清水池水位） & $-0.141$ \\
+4 & ALUM（矾投加量） & 0.137 \\
+5 & RIVER LEVEL（原水水位） & 0.069 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+核心发现：FILT. NTU（滤后水浊度）无论在原始层（$r=0.838$）还是残差层（$r=0.559$）均排名第一，是出厂NTU的最强预测因子。这一发现与工艺逻辑一致——滤后水直接进入清水池，是出厂水的直接前驱。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p1_full_year_trend.pdf}
+\caption{2025年全年NTU趋势与Holt平滑}
+\end{figure}

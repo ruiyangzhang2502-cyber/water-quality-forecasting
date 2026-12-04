@@ -1,0 +1,62 @@
+% ============================================================
+%  3. 符号说明
+% ============================================================
+\section{符号说明}
+
+\subsection{通用符号}
+
+\begin{table}[H]
+\centering
+\caption{通用符号}
+\begin{tabular}{cll}
+\toprule
+符号 & 含义 & 单位 \\
+\midrule
+$t$ & 时间索引（2小时间隔） & -- \\
+$d$ & 日期索引 & -- \\
+$h$ & 小时 & h \\
+$y_t$ & 出厂水浊度 NTU & NTU \\
+$z_t$ & 滤后水浊度 FILT. NTU & NTU \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{输入变量}
+
+\begin{table}[H]
+\centering
+\caption{主要输入变量}
+\begin{tabular}{cll}
+\toprule
+符号 & 含义 & 类型 \\
+\midrule
+$x_t^{\text{RW\_NTU}}$ & 原水浊度 & 输入 \\
+$x_t^{\text{RW\_PH}}$ & 原水pH & 输入 \\
+$x_t^{\text{RW\_FLOW}}$ & 原水流量 & 控制变量 \\
+$x_t^{\text{ALUM}}$ & 矾投加量 & 控制变量 \\
+$x_t^{\text{FRIDE}}$ & 助凝剂流量 & 控制变量 \\
+$x_t^{\text{CL2}}$ & 余氯 & 状态变量 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{模型参数}
+
+\begin{table}[H]
+\centering
+\caption{模型参数}
+\begin{tabular}{cll}
+\toprule
+符号 & 含义 & 所属问题 \\
+\midrule
+$\alpha$ & 指数平滑水平参数 & P1 \\
+$\beta$ & 指数平滑趋势参数 & P1 \\
+$\lambda_k$ & Koyck衰减参数（变量$k$） & P2 \\
+$\beta_{k,0}$ & Koyck即时效应（变量$k$） & P2 \\
+$\tau_k^{\text{mean}}$ & 平均滞后时间 & P2 \\
+$n$ & CSTR串联级数 & P3 \\
+$T$ & 平均水力停留时间 & P3 \\
+$\sigma_d$ & 日风险评分 & P4 \\
+\bottomrule
+\end{tabular}
+\end{table}

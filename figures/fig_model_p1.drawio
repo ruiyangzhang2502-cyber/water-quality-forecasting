@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net" modified="2026-06-14T00:00:00.000Z" agent="Claude" version="24.0.0">
+  <diagram name="P1_两层模型结构" id="model_p1">
+    <mxGraphModel dx="900" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="650">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="问题一：「惯性路线」两层模型结构" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="200" y="10" width="500" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 顶层 -->
+        <mxCell id="top_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="780" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="top_label" value="顶层：年际类比法（日均值预测）" style="text;html=1;strokeColor=none;fillColor=#dae8fc;align=left;fontSize=14;fontStyle=1;fontColor=#1a3a5c" vertex="1" parent="1">
+          <mxGeometry x="75" y="65" width="350" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="top_input" value="2025年同日&lt;br&gt;NTU日均值" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="100" y="120" width="130" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="top_factor" value="趋势因子 γ = 1.1009&lt;br&gt;= 2025年12月均值&lt;br&gt;÷ 2025全年均值" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="300" y="115" width="175" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="top_output" value="三天日均预测值&lt;br&gt;2/1: 0.4734&lt;br&gt;2/10: 0.3376&lt;br&gt;2/20: 0.1303" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="560" y="110" width="155" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a_t1" value="×" style="endArrow=classic;html=1;fontSize=14;fontStyle=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="230" y="142" as="sourcePoint" /><mxPoint x="300" y="142" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="a_t2" value="→" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="475" y="142" as="sourcePoint" /><mxPoint x="560" y="142" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="top_note" value="用查表代替外推，回避时序模型长程退化" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontStyle=2;fontColor=#6c8ebf" vertex="1" parent="1">
+          <mxGeometry x="300" y="180" width="250" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- 衔接箭头 -->
+        <mxCell id="a_mid" value="" style="endArrow=classic;html=1;strokeWidth=2" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="450" y="230" as="sourcePoint" /><mxPoint x="450" y="275" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <!-- 底层 -->
+        <mxCell id="bot_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2" vertex="1" parent="1">
+          <mxGeometry x="60" y="280" width="780" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="bot_label" value="底层：全年统一日内比例模板（日内形状还原）" style="text;html=1;strokeColor=none;fillColor=#fff2cc;align=left;fontSize=14;fontStyle=1;fontColor=#7a6300" vertex="1" parent="1">
+          <mxGeometry x="75" y="285" width="450" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bot_1" value="2025年365天&lt;br&gt;×12点NTU数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="100" y="335" width="150" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="bot_2" value="Permutation Test&lt;br&gt;全部 p &gt; 0.05&lt;br&gt;→ 无分类必要" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="310" y="330" width="155" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="bot_3" value="全年统一日内模板&lt;br&gt;{p₁,...,p₁₂}&lt;br&gt;n=365，统计最稳定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="530" y="330" width="170" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a_b1" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="250" y="357" as="sourcePoint" /><mxPoint x="310" y="357" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="a_b2" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="465" y="357" as="sourcePoint" /><mxPoint x="530" y="357" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="bot_note" value="日内CV &lt; 3%，清水池混合效应抹平日内波动" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontStyle=2;fontColor=#d6b656" vertex="1" parent="1">
+          <mxGeometry x="280" y="395" width="300" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- 拼接层 -->
+        <mxCell id="a_down_mid" value="" style="endArrow=classic;html=1;strokeWidth=3" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="450" y="430" as="sourcePoint" /><mxPoint x="450" y="480" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="merge_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2" vertex="1" parent="1">
+          <mxGeometry x="60" y="485" width="780" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="merge_label" value="拼接层：ŷ_{d,k} = ŷ̄_d × p_k，d ∈ {2/1, 2/10, 2/20}，k = 1,...,12" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1;fontColor=#2d6a1e" vertex="1" parent="1">
+          <mxGeometry x="75" y="490" width="750" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="merge_sub" value="乘法操作自然保证：12点预测的均值 = 目标日日均值" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontColor=#2d6a1e" vertex="1" parent="1">
+          <mxGeometry x="200" y="515" width="400" height="18" as="geometry" />
+        </mxCell>
+
+        <!-- 输出 -->
+        <mxCell id="a_out" value="" style="endArrow=classic;html=1;strokeWidth=3" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="450" y="555" as="sourcePoint" /><mxPoint x="450" y="600" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="output" value="输出：3天 × 12点 NTU 预测值（Excel）" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="240" y="605" width="420" height="40" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

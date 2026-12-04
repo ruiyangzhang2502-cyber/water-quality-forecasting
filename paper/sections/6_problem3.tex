@@ -1,0 +1,161 @@
+% ============================================================
+%  6. 问题三建模与求解
+% ============================================================
+\section{问题三：出厂NTU超前预测}
+
+\subsection{建模思路}
+
+问题三要求结合质量守恒原理与数据驱动方法，预测未来1-12小时的出厂水浊度NTU。由于从原水到出厂水需经过混凝、沉淀、过滤、清水池多个工艺环节，直接预测远期出厂水质极具挑战性。我们提出了一种\textbf{CSTR RTD + MLP混合模型}：物理层基于CSTR串联停留时间分布描述清水池的水力混合效应，捕捉系统的主要物理动态；数据层使用MLP神经网络学习物理残差中的非线性模式和时序依赖。
+
+\subsection{物理层：CSTR串联停留时间分布}
+
+清水池可近似为$n$级等体积连续搅拌釜式反应器（CSTR）串联\cite{cstr}，其水力停留时间分布（RTD）服从$n$级Erlang分布：
+
+\begin{equation}
+E(t) = \frac{n^n t^{n-1}}{(n-1)! \cdot T^n} \cdot e^{-nt/T}
+\end{equation}
+
+其中$T$为平均水力停留时间（HRT），$n$为串联级数。当$n=1$时为完全混合（最大平滑效应），当$n \to \infty$时为推流（无混合）。
+
+给定进水浊度序列$\{z_t\}$，出水浊度通过RTD卷积得到：
+
+\begin{equation}
+\hat{y}_t^{\text{phys}} = \int_0^{\infty} z_{t-\tau} \cdot E(\tau) d\tau
+\end{equation}
+
+离散化形式：
+
+\begin{equation}
+\hat{y}_t^{\text{phys}} = \sum_{\tau=0}^{T_{\max}} w_\tau \cdot z_{t-\tau}, \quad w_\tau = E(\tau) \cdot \Delta\tau
+\end{equation}
+
+通过网格搜索估计最优CSTR参数（$n \in \{1,2,3,4,5\}$，$T \in \{4,6,\dots,24\}$h），最小化物理预测与实测NTU的RMSE。
+
+\begin{table}[H]
+\centering
+\caption{CSTR参数估计结果}
+\begin{tabular}{lc}
+\toprule
+参数 & 最优值 \\
+\midrule
+$n$（CSTR串联级数） & 1 \\
+$T$（平均停留时间） & 4 h \\
+物理预测RMSE & 0.5879 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p3_physical_pred.pdf}
+\caption{CSTR物理模型预测 vs 实际出厂NTU}
+\end{figure}
+
+$n=1$的最优结果表明清水池混合均匀，接近完全混合反应器。这与大型清水池的实际水力特性一致。$T=4$h的平均停留时间解释了问题一中发现的日间惯性——原水波动经过约4小时的池内停留后被有效平滑。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{p3_cstr_rtd.pdf}
+\caption{CSTR串联停留时间分布曲线}
+\end{figure}
+
+\subsection{数据层：MLP多步预测器}
+
+在物理预测的基础上，数据层使用MLP学习残差的非线性模式。输入序列长度为12步（24小时），包含10个特征变量的完整时序；输出为12步超前预测（2-24小时）。
+
+MLP架构：Input(120) $\to$ FC(64)+ReLU $\to$ Dropout(0.001) $\to$ FC(32)+ReLU $\to$ Output(12步)。每个预测步训练一个独立的MLP模型。
+
+训练策略：时序划分（80\%训练/20\%验证），EarlyStopping防止过拟合。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_model_p3.pdf}
+\caption{CSTR RTD + MLP 混合模型架构}
+\end{figure}
+
+\subsection{多步预测精度}
+
+\begin{table}[H]
+\centering
+\caption{逐步预测精度（验证集）}
+\begin{tabular}{cccc}
+\toprule
+步数 & 超前时间 & RMSE & MAE \\
+\midrule
+1 & 2h & 0.3485 & 0.2749 \\
+2 & 4h & 0.3535 & 0.2764 \\
+3 & 6h & 0.3637 & 0.2780 \\
+4 & 8h & 0.3725 & 0.2849 \\
+6 & 12h & 0.3448 & 0.2679 \\
+12 & 24h & 0.4371 & 0.3350 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+RMSE随预测步数增加而波动，但总体维持在0.34-0.44范围内。考虑到出厂NTU的标准差为0.67，该RMSE水平是可接受的。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{p3_pred_accuracy_decay.pdf}
+\caption{多步预测精度衰减曲线}
+\end{figure}
+
+\subsection{2026年2月预测结果}
+
+\begin{table}[H]
+\centering
+\caption{2026年2月目标日期7:00-19:00 NTU预测}
+\begin{tabular}{lc}
+\toprule
+时间 & NTU预测值 \\
+\midrule
+07:00 & 0.5199 \\
+09:00 & 0.1715 \\
+11:00 & 0.5763 \\
+13:00 & 0.3120 \\
+15:00 & 0.7719 \\
+17:00 & 0.5540 \\
+19:00 & 0.3727 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{p3_2026_prediction.pdf}
+\caption{2026年2月7:00-19:00 NTU预测}
+\end{figure}
+
+\subsection{敏感性分析}
+
+通过扰动各输入特征$\pm20\%$并观察预测偏差变化，识别最敏感变量：
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p3_sensitivity_tornado.pdf}
+\caption{输入变量敏感性Tornado图}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{敏感性排名（Top 5）}
+\begin{tabular}{clc}
+\toprule
+排名 & 特征 & 预测偏差 \\
+\midrule
+1 & R/W CLR（原水色度） & 0.0892 \\
+2 & T/W FLOW（出厂水流量） & 0.0717 \\
+3 & ALUM（矾投加量） & 0.0564 \\
+4 & R/W NTU（原水浊度） & 0.0426 \\
+5 & R/W FLOW（原水流量） & 0.0314 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+原水色度和出厂水流量是最敏感的输入变量，表明预测系统对这两项指标的测量精度要求较高。原水pH是最不敏感的变量（偏差0.0096），可能是由于水厂对pH波动已具备良好的缓冲能力。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p3_multistep_validation.pdf}
+\caption{多步预测验证：短/中/长超前步的实际vs预测对比}
+\end{figure}

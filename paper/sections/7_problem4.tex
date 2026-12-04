@@ -1,0 +1,119 @@
+% ============================================================
+%  7. 问题四建模与求解
+% ============================================================
+\section{问题四：水质风险评价体系}
+
+\subsection{建模思路}
+
+问题四要求以水浊度NTU为核心指标建立水质风险评价体系，将2026年1-3月水质划分为安全、低风险、中风险、高风险四个等级。我们提出了\textbf{超标幅度 $\times$ 持续时长}双维度风险评分模型：超标幅度衡量风险强度，持续时长衡量风险持续性，二者乘积形成综合风险评分。
+
+\subsection{双维度风险评分模型}
+
+\subsubsection{维度一：超标幅度}
+
+根据国标GB 5749-2022\cite{water_standard}，生活饮用水浊度限值为$\leq 1$ NTU。超标幅度函数采用分段设计：
+
+\begin{equation}
+f(\text{NTU}) = \begin{cases}
+0 & \text{NTU} \leq 1 \\
+\dfrac{\text{NTU} - 1}{1} & 1 < \text{NTU} \leq 2 \\
+1 + \log_2(\text{NTU} - 1) & \text{NTU} > 2
+\end{cases}
+\end{equation}
+
+设计理念：线性区间（1-2 NTU）适用于常规超标场景；对数区间（>2 NTU）用于放大严重超标事件的差异性——例如NTU=3（$f=2$）与NTU=5（$f=2.58$）的区分度远大于线性外推。
+
+\subsubsection{维度二：持续时长}
+
+异常持续时长惩罚采用阶梯函数，连续超标时间越长，惩罚系数越大：
+
+\begin{equation}
+g(D) = \begin{cases}
+1.0 & D \leq 2\text{h} \quad \text{（偶发）} \\
+1.5 & 2\text{h} < D \leq 6\text{h} \quad \text{（短期）} \\
+2.5 & 6\text{h} < D \leq 12\text{h} \quad \text{（持续半天）} \\
+4.0 & D > 12\text{h} \quad \text{（全天超标）}
+\end{cases}
+\end{equation}
+
+\subsubsection{日风险评分}
+
+\begin{equation}
+\sigma_d = \frac{1}{12} \sum_{h=1}^{12} f(\text{NTU}_{d,h}) \times g(D_{d,h}) \times 2
+\end{equation}
+
+其中$D_{d,h}$为从时刻$h$起连续超标的小时数，$\times 2$因子使评分范围更合理。
+
+\subsubsection{风险等级划分}
+
+\begin{table}[H]
+\centering
+\caption{四等级风险划分标准}
+\begin{tabular}{cccc}
+\toprule
+等级 & 评分区间 & 含义 & 对应措施 \\
+\midrule
+安全 & $\sigma_d = 0$ & 全天无超标 & 常规运行 \\
+低风险 & $0 < \sigma_d \leq 0.5$ & 偶发轻微超标 & 加强监测 \\
+中风险 & $0.5 < \sigma_d \leq 2.0$ & 持续性超标 & 调整工艺参数 \\
+高风险 & $\sigma_d > 2.0$ & 严重且持续超标 & 紧急处置 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_risk_p4.pdf}
+\caption{双维度水质风险评价框架}
+\end{figure}
+
+\subsection{2026年1-3月风险评估结果}
+
+\begin{table}[H]
+\centering
+\caption{2026年1-3月风险等级统计}
+\begin{tabular}{lcccc}
+\toprule
+月份 & 安全 & 低风险 & 中风险 & 高风险 \\
+\midrule
+1月 & 31天 (100\%) & 0天 & 0天 & 0天 \\
+2月 & 28天 (100\%) & 0天 & 0天 & 0天 \\
+3月 & 31天 (100\%) & 0天 & 0天 & 0天 \\
+\midrule
+合计 & 90天 (100\%) & 0天 (0\%) & 0天 (0\%) & 0天 (0\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+评估结果显示，2026年1-3月所有日期均处于"安全"等级。1月实测NTU均值仅0.181，远低于1 NTU国标限值；2月基于P1预测的NTU均值为0.352；3月实测NTU均值为0.452。三个月均无任何超标风险事件。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p4_risk_distribution.pdf}
+\caption{2026年1-3月风险等级分布}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{p4_risk_pie.pdf}
+\caption{风险等级总体分布（饼图）}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p4_heatmap_march.pdf}
+\caption{2026年3月NTU风险热力图}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p4_risk_timeline.pdf}
+\caption{2026年1-3月逐日风险评分时序}
+\end{figure}
+
+\subsection{讨论}
+
+虽然当前评估结果显示100\%安全，但风险评价框架的价值在于其前瞻性。模型的非线性函数设计（$\log_2$放大严重超标）和持续时长惩罚机制（全天超标$\times 4$）能够有效区分不同程度的异常事件。在实际应用中，当雨季（如9月）原水浊度剧增或工艺变化导致水质波动时，该框架能及时发出分级预警。
+
+值得注意的是，2025年9月实测NTU均值达到1.056（超过1 NTU），且出现过7.10 NTU的极端值，说明该水厂并非全年安全。2026年1-3月的"全安全"评估反映了旱季的水质优势，但雨季风险不可忽视。建议在9-10月雨季加强监测频率，并利用P3的1-12h超前预测模型进行滚动风险评估。
+\end{enumerate}

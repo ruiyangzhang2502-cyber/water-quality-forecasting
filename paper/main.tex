@@ -1,0 +1,199 @@
+% ============================================================
+%  2026年 APMCM 亚太地区大学生数学建模竞赛
+%  A题：自来水厂水质预测与评估
+%  适用于 Overleaf 在线编译 (XeLaTeX)
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ── 页面布局 ──
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── 数学 ──
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+
+% ── 图表 ──
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\graphicspath{{../figures/}}
+
+% ── 超链接与引用 ──
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+% ── 代码 ──
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+    basicstyle=\small\ttfamily,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=2
+}
+
+% ── 标题格式 ──
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+% ── 页眉页脚 ──
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{2026年APMCM亚太地区大学生数学建模竞赛}
+\fancyhead[R]{A题：自来水厂水质预测与评估}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── 题目信息 ──
+\title{\textbf{自来水厂水质预测与评估}}
+\author{\vspace{1cm}}
+\date{}
+
+\begin{document}
+
+% ============================================================
+%  封面
+% ============================================================
+\maketitle
+\thispagestyle{empty}
+\vspace{2cm}
+\begin{center}
+    \Large\textbf{2026年第十六届APMCM亚太地区大学生数学建模竞赛}\\[1cm]
+    \Large A题：自来水厂水质预测与评估
+\end{center}
+\newpage
+
+% ============================================================
+%  摘要
+% ============================================================
+\begin{center}
+    \Large\textbf{摘\quad 要}
+\end{center}
+\addcontentsline{toc}{section}{摘要}
+
+\input{sections/0_abstract.tex}
+\newpage
+
+% ============================================================
+%  目录
+% ============================================================
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文
+% ============================================================
+\input{sections/1_restatement.tex}
+\newpage
+
+\input{sections/2_assumptions.tex}
+\newpage
+
+\input{sections/3_symbols.tex}
+\newpage
+
+\input{sections/4_problem1.tex}
+\newpage
+
+\input{sections/5_problem2.tex}
+\newpage
+
+\input{sections/6_problem3.tex}
+\newpage
+
+\input{sections/7_problem4.tex}
+\newpage
+
+\input{sections/8_sensitivity.tex}
+\newpage
+
+\input{sections/9_evaluation.tex}
+\newpage
+
+% ============================================================
+%  参考文献
+% ============================================================
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}
+
+\bibitem{holt} Holt C C. Forecasting seasonals and trends by exponentially weighted moving averages[J]. International Journal of Forecasting, 2004, 20(1): 5-10.
+
+\bibitem{koyck} Koyck L M. Distributed Lags and Investment Analysis[M]. Amsterdam: North-Holland, 1954.
+
+\bibitem{cstr} Levenspiel O. Chemical Reaction Engineering[M]. 3rd ed. New York: John Wiley \& Sons, 1999.
+
+\bibitem{lstm} Hochreiter S, Schmidhuber J. Long Short-Term Memory[J]. Neural Computation, 1997, 9(8): 1735-1780.
+
+\bibitem{shap} Lundberg S M, Lee S I. A unified approach to interpreting model predictions[C]. Advances in Neural Information Processing Systems, 2017: 4765-4774.
+
+\bibitem{water_standard} 中华人民共和国卫生部. GB 5749-2022 生活饮用水卫生标准[S]. 北京: 中国标准出版社, 2022.
+
+\bibitem{water_process} 严煦世, 范瑾初. 给水工程[M]. 第4版. 北京: 中国建筑工业出版社, 1999.
+
+\bibitem{prediction_review} 张宏伟, 王亮. 基于机器学习的水质预测方法研究综述[J]. 环境科学学报, 2021, 41(5): 1673-1685.
+
+\bibitem{risk_assessment} 李如忠. 水质风险评价的模糊综合评价方法[J]. 水利学报, 2007, 38(5): 575-580.
+
+\bibitem{apmcm2026} APMCM组委会. 2026年第十六届APMCM亚太地区大学生数学建模竞赛赛题[A题][EB/OL]. 2026.
+
+\end{thebibliography}
+\newpage
+
+% ============================================================
+%  附录
+% ============================================================
+\appendix
+\section{主要代码}
+
+\subsection{数据预处理（utils.py 核心逻辑）}
+\begin{lstlisting}[language=Python]
+def load_2025_data():
+    """加载并清洗2025年12个月数据"""
+    COLMAP = {'Data': 'DATE', 'Time': 'TIME', 'River Level': 'RIVER LEVEL'}
+    # 统一21列格式，17列格式补充NaN列
+    # 解析混合格式DATE（dd/mm/yyyy + datetime）
+    # 清洗TIME float问题（Sep-Dec的TIME列含异常值导致float化）
+    merged['DATE'] = pd.to_datetime(merged['DATE'], errors='coerce', dayfirst=True)
+    merged['HOUR'] = merged['TIME'].apply(clean_time)
+    return merged
+\end{lstlisting}
+
+\subsection{问题一：Holt指数平滑}
+\begin{lstlisting}[language=Python]
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+
+model = ExponentialSmoothing(train_ts, trend='add',
+    seasonal=None, initialization_method='estimated')
+fitted = model.fit()
+forecast = fitted.forecast(len(val_ts))
+\end{lstlisting}
+
+\subsection{问题二：Koyck分布式滞后模型}
+\begin{lstlisting}[language=Python]
+def koyck_objective(params, X, y, n_vars, max_lag):
+    """Koyck模型：RMSE最小化"""
+    beta0 = params[:n_vars]  # 即时效应
+    lambdas = params[n_vars:2*n_vars]  # 衰减参数
+    alpha = params[-1]  # 截距
+
+    residuals = np.zeros(len(y))
+    for t in range(max_lag, len(y)):
+        pred = alpha
+        for k in range(n_vars):
+            for j in range(max_lag + 1):
+                pred += beta0[k] * (lambdas[k]**j) * X[t-j, k]
+        residuals[t] = y[t] - pred
+    return np.sqrt(np.mean(residuals[max_lag:]**2))
+\end{lstlisting}
+
+\end{document}

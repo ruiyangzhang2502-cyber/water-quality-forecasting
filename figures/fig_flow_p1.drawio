@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net" modified="2026-06-14T00:00:00.000Z" agent="Claude" version="24.0.0">
+  <diagram name="P1_惯性路线求解流程" id="flow_p1_v2">
+    <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="问题一：NTU 预测 —— 「惯性路线」求解流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="250" y="10" width="550" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 输入数据 -->
+        <mxCell id="input" value="2025年水厂运行数据&lt;br&gt;(365天 × 12点/天 × 21变量)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="350" y="60" width="260" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- 阶段一：常规路线撞墙 -->
+        <mxCell id="s1_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;opacity=30" vertex="1" parent="1">
+          <mxGeometry x="30" y="140" width="480" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_label" value="第一阶段：常规路线验证 —— 外部变量路线失败" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;fontColor=#b85450" vertex="1" parent="1">
+          <mxGeometry x="40" y="143" width="400" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_1" value="CCF 交叉相关分析&lt;br&gt;13变量×7滞后窗口&lt;br&gt;最强 |r|=0.38" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="50" y="172" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_2" value="XGBoost 93维滞后特征&lt;br&gt;6组参数配置&lt;br&gt;验证 R² 全部 &lt; 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="240" y="172" width="155" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_3" value="结论：数据结构不支持&lt;br&gt;「外部变量→NTU」路线" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="430" y="172" width="155" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头：阶段一内部 -->
+        <mxCell id="a1_1" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="200" y="197" as="sourcePoint" /><mxPoint x="240" y="197" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="a1_2" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="395" y="197" as="sourcePoint" /><mxPoint x="430" y="197" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <!-- 箭头：阶段一到阶段二 -->
+        <mxCell id="a_down1" value="" style="endArrow=classic;html=1;strokeWidth=2" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="270" y="265" as="sourcePoint" /><mxPoint x="270" y="300" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="a_label1" value="放弃外部变量路线" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;fontColor=#b85450" vertex="1" parent="1">
+          <mxGeometry x="165" y="270" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- 阶段二：发现惯性 -->
+        <mxCell id="s2_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;opacity=30" vertex="1" parent="1">
+          <mxGeometry x="30" y="305" width="480" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_label" value="第二阶段：关键转折 —— 发现日间惯性" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;fontColor=#82b366" vertex="1" parent="1">
+          <mxGeometry x="40" y="308" width="350" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_1" value="猜昨天 基线验证&lt;br&gt;RMSE=0.124&lt;br&gt;R²=0.659" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="50" y="338" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_2" value="物理解释&lt;br&gt;混凝→沉淀→过滤→清水池&lt;br&gt;四重缓冲衰减" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="230" y="338" width="155" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_3" value="NTU由自身惯性支配&lt;br&gt;今天0.3 → 明天还是0.3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="420" y="338" width="155" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头：阶段二内 -->
+        <mxCell id="a2_1" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="190" y="363" as="sourcePoint" /><mxPoint x="230" y="363" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="a2_2" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="385" y="363" as="sourcePoint" /><mxPoint x="420" y="363" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <!-- 箭头：分支到顶层/底层 -->
+        <mxCell id="a_down2" value="" style="endArrow=classic;html=1;strokeWidth=2" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="270" y="415" as="sourcePoint" /><mxPoint x="270" y="450" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <!-- 阶段三：两层结构 -->
+        <mxCell id="s3_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;opacity=20" vertex="1" parent="1">
+          <mxGeometry x="30" y="455" width="1040" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_label" value="第三阶段：基于惯性构建——两层结构" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;fontColor=#9673a6" vertex="1" parent="1">
+          <mxGeometry x="40" y="458" width="350" height="22" as="geometry" />
+        </mxCell>
+
+        <!-- 顶层 -->
+        <mxCell id="s3_top_label" value="顶层：年际类比法" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="50" y="485" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_top_1" value="2025年同日NTU&lt;br&gt;× 趋势因子 1.1009" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="50" y="510" width="155" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_top_2" value="3个不同的&lt;br&gt;日均预测值&lt;br&gt;0.47 / 0.34 / 0.13" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="240" y="510" width="130" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- 底层 -->
+        <mxCell id="s3_bot_label" value="底层：统一日内比例模板" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="420" y="485" width="280" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_bot_1" value="Permutation Test&lt;br&gt;全部p &gt; 0.05&lt;br&gt;无分类必要" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="420" y="510" width="130" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_bot_2" value="全年统一模板&lt;br&gt;n=365天&lt;br&gt;12点比例系数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="580" y="510" width="130" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- 拼接 -->
+        <mxCell id="s3_merge" value="拼    接&lt;br&gt;日均值 × 比例 = 12点预测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="770" y="498" width="175" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头：顶层到拼接 -->
+        <mxCell id="a_top_merge" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="370" y="532" as="sourcePoint" /><mxPoint x="770" y="520" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <!-- 箭头：底层到拼接 -->
+        <mxCell id="a_bot_merge" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="710" y="532" as="sourcePoint" /><mxPoint x="770" y="535" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <!-- 箭头：顶层内部 -->
+        <mxCell id="a_top_in" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="205" y="532" as="sourcePoint" /><mxPoint x="240" y="532" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <!-- 箭头：底层内部 -->
+        <mxCell id="a_bot_in" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="550" y="532" as="sourcePoint" /><mxPoint x="580" y="532" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <!-- 阶段四：因素分析 -->
+        <mxCell id="a_down3" value="" style="endArrow=classic;html=1;strokeWidth=2" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="550" y="590" as="sourcePoint" /><mxPoint x="550" y="625" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="s4_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;opacity=30" vertex="1" parent="1">
+          <mxGeometry x="30" y="630" width="1040" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_label" value="第四阶段：因素筛选 —— 残差层分析" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;fontColor=#d79b00" vertex="1" parent="1">
+          <mxGeometry x="40" y="633" width="350" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_1" value="残差 = 实际NTU − 惯性预测&lt;br&gt;对残差做相关性分析&lt;br&gt;回答：什么导致NTU偏离惯性？" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="50" y="660" width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_2" value="FILT_NTU |r|=0.56（最强）&lt;br&gt;CL2 r=−0.19&lt;br&gt;CW_WELL r=−0.14" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="350" y="658" width="200" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="s4_3" value="多模型对比验证&lt;br&gt;猜昨天 vs XGBoost vs 年际类比+统一模板" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="590" y="658" width="220" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- 最终输出 -->
+        <mxCell id="a_down4" value="" style="endArrow=classic;html=1;strokeWidth=2" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="550" y="710" as="sourcePoint" /><mxPoint x="550" y="745" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="output" value="输出：Excel 3天×12点 NTU 预测表 + 残差层因素排名 + 模型对比表" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="230" y="750" width="540" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 顶部箭头 输入→阶段一 -->
+        <mxCell id="a_in_s1" value="" style="endArrow=classic;html=1;strokeWidth=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="480" y="105" as="sourcePoint" /><mxPoint x="480" y="135" as="targetPoint" /></mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

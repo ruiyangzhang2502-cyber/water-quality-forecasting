@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" modified="2026-06-13T00:00:00.000Z" agent="Claude" version="24.0.0">
+  <diagram name="混合模型架构" id="model_p3">
+    <mxGraphModel dx="1000" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="650">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="问题三：CSTR RTD + MLP 混合模型架构" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="600" height="30" as="geometry" />
+        </mxCell>
+        <!-- 输入 -->
+        <mxCell id="in" value="多变量时序输入&lt;br&gt;(10特征 × 12步)" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="370" y="70" width="200" height="50" as="geometry" />
+        </mxCell>
+        <!-- 物理层 -->
+        <mxCell id="phys_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="150" width="400" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="phys_label" value="物理层：CSTR 串联停留时间分布" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="100" y="155" width="320" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="phys_eq" value="E(t) = n^n·t^(n-1)·e^(-nt/T) / [(n-1)!·T^n]&lt;br&gt;n=1, T=4h (网格搜索最优)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="90" y="195" width="340" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="phys_conv" value="离散卷积&lt;br&gt;ŷ_phys = FILT.NTU * E(t)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="150" y="265" width="220" height="50" as="geometry" />
+        </mxCell>
+        <!-- 数据层 -->
+        <mxCell id="data_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1" vertex="1" parent="1">
+          <mxGeometry x="520" y="150" width="440" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="data_label" value="数据层：MLP 多步预测" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="560" y="155" width="360" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="mlp_arch" value="MLP架构:&lt;br&gt;Input(120) → FC(64) → ReLU →&lt;br&gt;Dropout(0.001) → FC(32) → Output(12)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10" vertex="1" parent="1">
+          <mxGeometry x="560" y="195" width="360" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="mlp_train" value="训练：时序划分&lt;br&gt;12个独立MLP(每步一个)&lt;br&gt;EarlyStopping防过拟合" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="560" y="270" width="360" height="55" as="geometry" />
+        </mxCell>
+        <!-- 融合 -->
+        <mxCell id="fusion" value="混合融合&lt;br&gt;ŷ = ŷ_phys + Δŷ_MLP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="360" y="390" width="220" height="50" as="geometry" />
+        </mxCell>
+        <!-- 连接 -->
+        <mxCell id="c1" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="370" y="120" as="sourcePoint" /><mxPoint x="260" y="195" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c2" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="570" y="120" as="sourcePoint" /><mxPoint x="740" y="195" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c3" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="300" y="350" as="sourcePoint" /><mxPoint x="370" y="390" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="c4" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="740" y="350" as="sourcePoint" /><mxPoint x="580" y="390" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <!-- 输出 -->
+        <mxCell id="sens" value="敏感性分析&lt;br&gt;Tornado图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="120" y="470" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="out" value="输出：1-12h NTU预测&lt;br&gt;(2026年2月7-19点)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="370" y="470" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pred" value="多步滚动预测&lt;br&gt;(12个时间步)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11" vertex="1" parent="1">
+          <mxGeometry x="640" y="470" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="" style="endArrow=classic;html=1" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry"><mxPoint x="470" y="440" as="sourcePoint" /><mxPoint x="470" y="470" as="targetPoint" /></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
